@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auto-Ethnography — Reflective Rooms</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --memory:     #c0392b;
+    --pattern:    #1a4f8a;
+    --resistance: #2d5a1b;
+    --discomfort: #7a5010;
+    --bg:         #f5f0e8;
+    --paper:      #faf7f2;
+    --ink:        #1a1a18;
+    --muted:      #6b6760;
+    --line:       #ddd8ce;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 17px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.5;
+  }
+
+  /* ── HEADER ── */
+  header {
+    padding: 4rem 5vw 2rem;
+    border-bottom: 0.5px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 2rem;
+  }
+
+  .header-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  header h1 em {
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  .header-meta {
+    text-align: right;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.9;
+  }
+
+  /* ── NAV PILLS ── */
+  nav {
+    padding: 1.2rem 5vw;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    border-bottom: 0.5px solid var(--line);
+  }
+
+  .pill {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid currentColor;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+    background: transparent;
+  }
+  .pill[data-room="memory"]     { color: var(--memory); }
+  .pill[data-room="pattern"]    { color: var(--pattern); }
+  .pill[data-room="resistance"] { color: var(--resistance); }
+  .pill[data-room="discomfort"] { color: var(--discomfort); }
+  .pill[data-room="all"]        { color: var(--ink); }
+
+  .pill:hover, .pill.active {
+    color: var(--paper);
+  }
+  .pill[data-room="memory"].active, .pill[data-room="memory"]:hover     { background: var(--memory); }
+  .pill[data-room="pattern"].active, .pill[data-room="pattern"]:hover   { background: var(--pattern); }
+  .pill[data-room="resistance"].active, .pill[data-room="resistance"]:hover { background: var(--resistance); }
+  .pill[data-room="discomfort"].active, .pill[data-room="discomfort"]:hover { background: var(--discomfort); }
+  .pill[data-room="all"].active, .pill[data-room="all"]:hover           { background: var(--ink); }
+
+  /* ── INTRO ── */
+  .intro {
+    padding: 3rem 5vw 2.5rem;
+    max-width: 680px;
+    border-bottom: 0.5px solid var(--line);
+  }
+
+  .intro p {
+    font-size: 16px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .intro p + p { margin-top: 1rem; }
+
+  /* ── LEGEND ── */
+  .legend {
+    padding: 1.5rem 5vw;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    border-bottom: 0.5px solid var(--line);
+    background: var(--paper);
+  }
+
+  .leg {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .leg-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── ROOMS ── */
+  .rooms {
+    padding: 0 5vw 5rem;
+  }
+
+  .room {
+    padding: 3.5rem 0;
+    border-bottom: 0.5px solid var(--line);
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 3rem;
+    transition: opacity 0.4s;
+  }
+
+  .room.hidden { display: none; }
+
+  @media (max-width: 700px) {
+    .room { grid-template-columns: 1fr; gap: 1.5rem; }
+  }
+
+  /* left column */
+  .room-left {}
+
+  .room-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.6rem;
+  }
+
+  .room-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 400;
+    font-style: italic;
+    line-height: 1.35;
+    margin-bottom: 1.2rem;
+  }
+
+  .room-data {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    line-height: 2;
+    color: var(--muted);
+  }
+
+  .room-data span {
+    display: block;
+  }
+
+  .data-bar-wrap {
+    margin-top: 1rem;
+  }
+
+  .data-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  .data-bar {
+    height: 3px;
+    background: var(--line);
+    border-radius: 2px;
+    margin-bottom: 8px;
+    overflow: hidden;
+  }
+
+  .data-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    width: 0;
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* right column — notebook */
+  .room-right {}
+
+  .notebook {
+    background: var(--paper);
+    border: 0.5px solid var(--line);
+    border-radius: 2px;
+    padding: 2.5rem 2.5rem 2rem;
+    position: relative;
+    min-height: 180px;
+    box-shadow: 2px 3px 14px rgba(0,0,0,0.05);
+  }
+
+  /* ruled lines */
+  .notebook::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent,
+      transparent calc(2.1em - 1px),
+      var(--line) calc(2.1em - 1px),
+      var(--line) 2.1em
+    );
+    background-position: 0 2.5rem;
+    border-radius: 2px;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* spine line */
+  .notebook::after {
+    content: '';
+    position: absolute;
+    left: 3.5rem;
+    top: 0;
+    bottom: 0;
+    width: 0.5px;
+    background: rgba(200,150,150,0.25);
+  }
+
+  .notebook-text {
+    font-family: 'EB Garamond', Georgia, serif;
+    font-size: 17px;
+    line-height: 2.1em;
+    color: var(--ink);
+    position: relative;
+    z-index: 1;
+    min-height: 4.2em;
+  }
+
+  .word-span {
+    display: inline;
+    opacity: 0;
+  }
+
+  .cursor-blink {
+    display: inline-block;
+    width: 1.5px;
+    height: 0.9em;
+    vertical-align: middle;
+    margin: 0 1px;
+    border-radius: 1px;
+    opacity: 0;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 0; }
+  }
+
+  .cursor-blink.active { animation: blink 0.9s infinite; }
+
+  /* emotion annotation */
+  .annotation {
+    margin-top: 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    min-height: 1.4em;
+    transition: color 0.4s;
+  }
+
+  /* ── CONTROLS ── */
+  .controls {
+    padding: 2rem 5vw;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    border-top: 0.5px solid var(--line);
+    background: var(--paper);
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+  }
+
+  .btn {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    padding: 9px 20px;
+    border: 0.5px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn.primary:hover { background: #333; }
+
+  #status {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    margin-left: auto;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2rem 5vw;
+    border-top: 0.5px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  footer p {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <p class="header-eyebrow">Auto-Ethnographic Design Research</p>
+    <h1>Reflective Rooms<br><em>A Session Observed</em></h1>
+  </div>
+  <div class="header-meta">
+    <span>Duration: 18 min</span>
+    <span>Words: ~220</span>
+    <span>Pauses: ~13</span>
+    <span>Rooms: 4</span>
+    <span>Camera: on</span>
+  </div>
+</header>
+
+<nav>
+  <button class="pill active" data-room="all" onclick="filterRooms('all', this)">All rooms</button>
+  <button class="pill" data-room="memory" onclick="filterRooms('memory', this)">Memory</button>
+  <button class="pill" data-room="pattern" onclick="filterRooms('pattern', this)">Pattern</button>
+  <button class="pill" data-room="resistance" onclick="filterRooms('resistance', this)">Resistance</button>
+  <button class="pill" data-room="discomfort" onclick="filterRooms('discomfort', this)">Discomfort</button>
+</nav>
+
+<div class="intro">
+  <p>This visualization documents a single 18-minute session inside Reflective Rooms — a digital notebook I designed to encourage self-reflection through writing, handwriting simulation, and the presence of a live camera.</p>
+  <p>Each room's text animates at the speed I actually typed it. Pauses appear as blinking cursors. The quantitative data on the left (words written, pauses taken) is mapped against the qualitative — what each room felt like to sit inside.</p>
+</div>
+
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:var(--memory)"></div> flowing — words came</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--pattern)"></div> hesitating — internal friction</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--resistance)"></div> guarded — body resisting</div>
+  <div class="leg"><div class="leg-dot" style="background:var(--discomfort)"></div> exposed — camera felt heavy</div>
+</div>
+
+<div class="rooms" id="rooms-container">
+
+  <!-- MEMORY -->
+  <div class="room" data-room="memory">
+    <div class="room-left">
+      <p class="room-tag" style="color:var(--memory)">Memory</p>
+      <p class="room-title">"What do you keep returning to, even when you tell yourself it's over?"</p>
+      <div class="room-data">
+        <span>~32 words</span>
+        <span>3 pauses</span>
+        <span>stopped early</span>
+        <span>posture: leaned in</span>
+      </div>
+      <div class="data-bar-wrap">
+        <p class="data-label">Words written</p>
+        <div class="data-bar"><div class="data-bar-fill" style="background:var(--memory)" data-width="22"></div></div>
+        <p class="data-label">Pause duration</p>
+        <div class="data-bar"><div class="data-bar-fill" style="background:var(--memory)" data-width="55"></div></div>
+        <p class="data-label">Emotional resistance</p>
+        <div class="data-bar"><div class="data-bar-fill" style="background:var(--memory)" data-width="40"></div></div>
+      </div>
+    </div>
+    <div class="room-right">
+      <div class="notebook">
+        <div class="notebook-text" id="text-memory"></div>
+      </div>
+      <p class="annotation" id="ann-memory"></p>
+    </div>
+  </div>
+
+  <!-- PATTERN -->
+  <div class="room" data-room="pattern">
+    <div class="room-left">
+      <p class="room-tag" style="color:var(--pattern)">Pattern</p>
+      <p class="room-title">"When did you first notice this pattern repeating?"</p>
+      <div class="room-data">
+        <span>~68 words</span>
+        <span>4 pauses</span>
+        <span>fluent then hesitant</span>
+        <span>posture: upright</span>
+      </div>
+      <div class="data-bar-wrap">
+        <p class="data-label">Words written</p>
+        <div class="data-bar"><div class="data-bar-fill" style="background:var(--pattern)" data-width="58"></div></div>
+        <p class="data-label">Pause duration</p>
+        <div class="data-bar"><div class="data-bar-fill" style="background:var(--pattern)" data-width="38"></div></div>
+        <p class="data-label">Emotional resistance</p>
+        <div class="data-bar"><div class="data-bar-fill" style="background:var(--pattern)" data-width="52"></div></div>
+      </div>
+    </div>
+    <div class="room-right">
+      <div class="notebook">
+        <div class="notebook-text" id="text-pattern"></div>
+      </div>
+      <p class="annotation" id="ann-pattern"></p>
+    </div>
+  </div>
+
+  <!-- RESISTANCE -->
+  <div class="room" data-room="resistance">
+    <div class="room-left">
+      <p class="room-tag" style="color:var(--resistance)">Resistance</p>
+      <p class="room-title">"What are you protecting yourself from?"</p>
+      <div class="room-data">
+        <span>~42 words</span>
+        <span>5 pauses</span>
+        <span>rewrote twice</span>
+        <span>posture: pulled back</span>
+      </div>
+      <div class="data-bar-wrap">
+        <p class="data-label">Words written</p>
+        <div class="data-bar"><div class="data-bar-fill" style="background:var(--resistance)" data-width="34"></div></div>
+        <p class="data-label">Pause duration</p>
+        <div class="data-bar"><div class="data-bar-fill" style="background:var(--resistance)" data-width="82"></div></div>
+        <p class="data-label">Emotional resistance</p>
+        <div class="data-bar"><div class="data-bar-fill" style="background:var(--resistance)" data-width="90"></div></div>
+      </div>
+    </div>
+    <div class="room-right">
+      <div class="notebook">
+        <div class="notebook-text" id="text-resistance"></div>
+      </div>
+      <p class="annotation" id="ann-resistance"></p>
+    </div>
+  </div>
+
+  <!-- DISCOMFORT -->
+  <div class="room" data-room="discomfort">
+    <div class="room-left">
+      <p class="room-tag" style="color:var(--discomfort)">Discomfort</p>
+      <p class="room-title">"What feels difficult to admit?"</p>
+      <div class="room-data">
+        <span>~78 words</span>
+        <span>6 pauses</span>
+        <span>most written</span>
+        <span>posture: restless</span>
+      </div>
+      <div class="data-bar-wrap">
+        <p class="data-label">Words written</p>
+        <div class="data-bar"><div class="data-bar-fill" style="background:var(--discomfort)" data-width="78"></div></div>
+        <p class="data-label">Pause duration</p>
+        <div class="data-bar"><div class="data-bar-fill" style="background:var(--discomfort)" data-width="60"></div></div>
+        <p class="data-label">Emotional resistance</p>
+        <div class="data-bar"><div class="data-bar-fill" style="background:var(--discomfort)" data-width="75"></div></div>
+      </div>
+    </div>
+    <div class="room-right">
+      <div class="notebook">
+        <div class="notebook-text" id="text-discomfort"></div>
+      </div>
+      <p class="annotation" id="ann-discomfort"></p>
+    </div>
+  </div>
+
+</div>
+
+<div class="controls">
+  <button class="btn primary" onclick="playAll()">▶ Play session</button>
+  <button class="btn" onclick="resetAll()">Reset</button>
+  <span id="status">18 min · 4 rooms · ~13 pauses</span>
+</div>
+
+<footer>
+  <p>Auto-Ethnographic Design Research — Reflective Rooms</p>
+  <p>Quantitative: time, word count, pause frequency · Qualitative: hesitation, resistance, self-awareness</p>
+</footer>
+
+<script>
+const rooms = [
+  {
+    id: "memory",
+    color: "var(--memory)",
+    segments: [
+      { text: "I keep coming back to a version of myself", speed: 88, ann: "flowing — words arrived without thinking" },
+      { pause: 1700, ann: "pause — something shifted" },
+      { text: " that I'm not sure was ever real.", speed: 100, ann: "hesitating — hand slowed before this" },
+      { pause: 2300, ann: "long pause — stared at the screen" },
+      { text: " Maybe I just needed it to be.", speed: 105, ann: "quiet — typed slowly, looked away after" },
+      { pause: 1900, ann: "stopped here — didn't write more" },
+    ]
+  },
+  {
+    id: "pattern",
+    color: "var(--pattern)",
+    segments: [
+      { text: "I noticed it when I started designing this.", speed: 72, ann: "fluent — no hesitation at first" },
+      { pause: 750, ann: "brief pause" },
+      { text: " Every room I built was something I needed to sit in myself.", speed: 68, ann: "absorbed — forgot the camera briefly" },
+      { pause: 1200, ann: "pause — realized what I'd just written" },
+      { text: " I kept adding prompts thinking they were for other people.", speed: 78, ann: "slowing down — this one felt uncomfortable" },
+      { pause: 2100, ann: "long pause — considered deleting this" },
+      { text: " They weren't.", speed: 115, ann: "fast — committed before I could stop myself" },
+      { pause: 2600, ann: "stopped — sat with it" },
+    ]
+  },
+  {
+    id: "resistance",
+    color: "var(--resistance)",
+    segments: [
+      { text: "From being known", speed: 135, ann: "slow — typed one word at a time" },
+      { pause: 2300, ann: "longest pause in the session" },
+      { text: " and still left.", speed: 165, ann: "body pulled back slightly here" },
+      { pause: 3000, ann: "pause — didn't move, just waited" },
+      { text: " I think that's it.", speed: 145, ann: "uncertain — not fully convinced" },
+      { pause: 1600, ann: "pause" },
+      { text: " I don't know if I can write more than that right now.", speed: 155, ann: "honest — but closed the thought there" },
+      { pause: 1300, ann: "ended early" },
+    ]
+  },
+  {
+    id: "discomfort",
+    color: "var(--discomfort)",
+    segments: [
+      { text: "That I'm more comfortable building a space for reflection", speed: 62, ann: "surprisingly fluent — the thought was ready" },
+      { pause: 950, ann: "pause — felt the irony" },
+      { text: " than actually sitting in it.", speed: 78, ann: "camera awareness heightened here" },
+      { pause: 1400, ann: "pause — looked at myself on camera" },
+      { text: " I kept looking at myself and thinking", speed: 68, ann: "self-consciousness peaked" },
+      { pause: 1800, ann: "pause — almost stopped writing" },
+      { text: " I should look more at ease with this.", speed: 84, ann: "slight discomfort — aware of being watched" },
+      { pause: 1100, ann: "pause" },
+      { text: " I designed this.", speed: 98, ann: "short — let it land" },
+      { pause: 2200, ann: "long pause after writing that" },
+      { text: " And I still felt like a stranger in it.", speed: 88, ann: "absorbed — forgot everything for a moment" },
+    ]
+  }
+];
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+let running = false;
+let stopFlag = false;
+
+async function animateRoom(room) {
+  const el = document.getElementById("text-" + room.id);
+  const ann = document.getElementById("ann-" + room.id);
+  el.innerHTML = "";
+  if (ann) ann.textContent = "";
+
+  for (const seg of room.segments) {
+    if (stopFlag) break;
+
+    if (seg.pause) {
+      const cursor = document.createElement("span");
+      cursor.className = "cursor-blink active";
+      cursor.style.background = room.color;
+      el.appendChild(cursor);
+      if (ann && seg.ann) ann.textContent = seg.ann;
+      await delay(seg.pause);
+      if (el.contains(cursor)) el.removeChild(cursor);
+      continue;
+    }
+
+    if (ann && seg.ann) ann.textContent = seg.ann;
+    const words = seg.text.split(/(?<= )/);
+    for (const word of words) {
+      if (stopFlag) break;
+      const span = document.createElement("span");
+      span.className = "word-span";
+      span.style.color = room.color;
+      span.textContent = word;
+      el.appendChild(span);
+      await delay(20);
+      span.style.transition = "opacity 0.2s";
+      span.style.opacity = "0.9";
+      await delay(seg.speed + Math.random() * 30 - 15);
+    }
+  }
+  if (ann) ann.textContent = "";
+}
+
+async function playAll() {
+  if (running) return;
+  stopFlag = false;
+  running = true;
+  document.getElementById("status").textContent = "Playing…";
+
+  // animate bars
+  document.querySelectorAll(".data-bar-fill").forEach(bar => {
+    bar.style.width = bar.dataset.width + "%";
+  });
+
+  const visibleRooms = rooms.filter(r => {
+    const el = document.querySelector(`.room[data-room="${r.id}"]`);
+    return el && !el.classList.contains("hidden");
+  });
+
+  for (const room of visibleRooms) {
+    if (stopFlag) break;
+    document.getElementById("status").textContent = room.id.charAt(0).toUpperCase() + room.id.slice(1) + "…";
+    await animateRoom(room);
+    await delay(600);
+  }
+
+  if (!stopFlag) {
+    document.getElementById("status").textContent = "18 min · 4 rooms · ~13 pauses";
+  }
+  running = false;
+}
+
+function resetAll() {
+  stopFlag = true;
+  running = false;
+  rooms.forEach(r => {
+    const el = document.getElementById("text-" + r.id);
+    const ann = document.getElementById("ann-" + r.id);
+    if (el) el.innerHTML = "";
+    if (ann) ann.textContent = "";
+  });
+  document.querySelectorAll(".data-bar-fill").forEach(bar => {
+    bar.style.width = "0";
+  });
+  document.getElementById("status").textContent = "18 min · 4 rooms · ~13 pauses";
+}
+
+function filterRooms(roomName, btn) {
+  document.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+
+  document.querySelectorAll(".room").forEach(row => {
+    if (roomName === "all" || row.dataset.room === roomName) {
+      row.classList.remove("hidden");
+    } else {
+      row.classList.add("hidden");
+    }
+  });
+
+  resetAll();
+}
+</script>
+</body>
+</html>
